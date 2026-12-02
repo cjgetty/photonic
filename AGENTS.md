@@ -8,3 +8,4 @@ Photonic is a guided creative engineering project. Explain each new concept and 
 - Use native HTML, CSS, JavaScript modules, Vite, and Canvas 2D. Keep the application browser-only. Introduce Vitest when testable mathematical functions arrive.
 - Keep linear exposure and photographic response separate from rendering and interaction. Distinguish physical relationships from artistic approximations.
 - Add modules when they have a defined job. Record significant decisions and update the roadmap and learning log with observed progress. Report what was verified.
+- After each verified project update, commit the related changes with a short, specific message and push the branch to its GitHub upstream.

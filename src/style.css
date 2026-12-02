@@ -64,6 +64,11 @@ p {
   opacity: 0.45;
 }
 
+:focus-visible {
+  outline: 2px solid #e8e8e3;
+  outline-offset: 3px;
+}
+
 .darkroom-bar output {
   margin-inline-start: auto;
   color: #a5a5a5;
@@ -152,12 +157,30 @@ legend {
 }
 
 @media (max-width: 420px) {
+  main {
+    margin-block: 1.5rem;
+  }
+
+  .darkroom-bar button {
+    min-height: 44px;
+  }
+
+  .darkroom-bar output:not(:empty) {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+
   .exposure-control {
     grid-template-columns: 1fr auto;
   }
 
-  .exposure-control input {
+  .exposure-control input,
+  .exposure-control select {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  .exposure-control select {
+    min-height: 44px;
   }
 }

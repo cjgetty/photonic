@@ -61,6 +61,7 @@ const exposureHistory = [];
 let developing = false;
 let exporting = false;
 let currentPass;
+let pendingPreview = null;
 
 function drawPaper(exposures, sensitivity = 1, contrast = 1) {
   for (let pixel = 0; pixel < exposures.length; pixel++) {
@@ -103,6 +104,11 @@ function updateSheetControls() {
 function render() {
   if (developing) return;
 
+  if (pendingPreview !== null) {
+    cancelAnimationFrame(pendingPreview);
+    pendingPreview = null;
+  }
+
   const exposureTime = exposureControl.valueAsNumber;
   const light = {
     mode: lightMode.value,
@@ -126,7 +132,19 @@ function render() {
   updateSheetControls();
 }
 
+function schedulePreview() {
+  if (developing || pendingPreview !== null) return;
+
+  pendingPreview = requestAnimationFrame(() => {
+    pendingPreview = null;
+    render();
+  });
+}
+
 addExposure.addEventListener('click', () => {
+  if (pendingPreview !== null) render();
+  if (addExposure.disabled) return;
+
   exposureHistory.push({ previous: accumulated.slice(), pass: currentPass });
   accumulateExposure(accumulated, preview);
 
@@ -262,10 +280,10 @@ loadButton.addEventListener('click', async () => {
 });
 
 developmentControls.addEventListener('input', drawDevelopedSheet);
-exposureControl.addEventListener('input', render);
-lightControls.addEventListener('input', render);
+exposureControl.addEventListener('input', schedulePreview);
+lightControls.addEventListener('input', schedulePreview);
 const clearSelection = enableMaterialEditing(
   paper, materials, document.querySelector('#selection'),
-  materialControls, render,
+  materialControls, schedulePreview,
 );
 render();
