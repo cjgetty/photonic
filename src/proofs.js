@@ -1,6 +1,6 @@
 import { develop } from './development.js';
 import { sampledExposureAt } from './exposure.js';
-import { sampleLight } from './light.js';
+import { samplePass } from './motion.js';
 import { writePrintPixel } from './rendering.js';
 import { scatterMaterials } from './tray.js';
 
@@ -26,7 +26,7 @@ export function showProofs(container, proofs, paper, choose) {
     canvas.height = 96;
     const ctx = canvas.getContext('2d');
     const image = ctx.createImageData(canvas.width, canvas.height);
-    const samples = sampleLight(proof.pass.light, proof.pass.materials);
+    const samples = samplePass(proof.pass);
     for (let y = 0; y < canvas.height; y++) {
       for (let x = 0; x < canvas.width; x++) {
         const px = x * paper.width / canvas.width;

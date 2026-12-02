@@ -1,6 +1,6 @@
 import { develop } from './development.js';
 import { sampledExposureAt } from './exposure.js';
-import { sampleLight } from './light.js';
+import { samplePass } from './motion.js';
 import { writePrintPixel } from './rendering.js';
 
 export async function exportPng(paper, passes, sensitivity, contrast, stock) {
@@ -14,7 +14,7 @@ export async function exportPng(paper, passes, sensitivity, contrast, stock) {
   const image = context.createImageData(canvas.width, canvas.height);
   const prepared = passes.map((pass) => ({
     time: pass.time,
-    samples: sampleLight(pass.light, pass.materials),
+    samples: samplePass(pass),
   }));
   for (let y = 0; y < image.height; y++) {
     for (let x = 0; x < image.width; x++) {

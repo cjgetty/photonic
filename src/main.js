@@ -137,7 +137,7 @@ function render(sampleStep = 1) {
   lightRadiusReadout.value = `${light.radius} units`;
   lightXReadout.value = `${lightX.value}%`;
   lightYReadout.value = `${lightY.value}%`;
-  currentPass = { time: exposureTime, light, materials: materials.map((material) => ({ ...material })) };
+  currentPass = { time: exposureTime, light, motionSamples: 32, materials: materials.map((material) => ({ ...material })) };
   renderExposure(preview, paper.width, currentPass, sampleStep);
 
   drawPaper(preview);
@@ -147,8 +147,9 @@ function render(sampleStep = 1) {
 function schedulePreview() {
   if (developing) return;
 
-  const useDraft = lightMode.value === 'point' && lightQuality.value === 'fine' &&
-    lightRadius.valueAsNumber > 0;
+  const useDraft = materials.some(piece => piece.swing) || (
+    lightMode.value === 'point' && lightQuality.value === 'fine' && lightRadius.valueAsNumber > 0
+  );
   if (settlePreview !== null) clearTimeout(settlePreview);
   settlePreview = useDraft ? setTimeout(() => render(), 120) : null;
   if (pendingPreview !== null) cancelAnimationFrame(pendingPreview);

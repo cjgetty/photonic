@@ -1,5 +1,9 @@
 # Learning log
 
+## v02 · Swing Exposure
+
+Each material can sweep about its local left edge during a pass. The renderer shares the exposure interval among sampled poses. Verified pivot geometry, partial exposure within the path, full dose outside it, and a 90° loop sweep in Chrome whose developed print matched its settled preview.
+
 ## v02 · Contact / Lift
 
 Scatter proofs now pairs a torn translucent fragment with six seeded arrangements. The fragment's contour and fiber density travel with it. In Chrome, six distinct proofs rendered, a pinned proof survived regeneration, and loading the saved study reproduced the proof sheet pixel for pixel.

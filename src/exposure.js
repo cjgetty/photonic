@@ -1,5 +1,6 @@
 import { materialCoverage } from './materials.js';
-import { incidentIntensityAt, sampleLight } from './light.js';
+import { incidentIntensityAt } from './light.js';
+import { samplePass } from './motion.js';
 
 export function exposureAt(x, y, materials, incidentIntensity, exposureTime) {
   let irradiance = incidentIntensity;
@@ -27,7 +28,7 @@ export function sampledExposureAt(x, y, samples, exposureTime) {
 }
 
 export function renderExposure(buffer, width, pass, sampleStep = 1) {
-  const samples = sampleLight(pass.light, pass.materials);
+  const samples = samplePass(pass);
   const height = buffer.length / width;
 
   if (sampleStep > 1) {

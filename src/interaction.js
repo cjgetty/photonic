@@ -13,6 +13,14 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   const transmissionReadout = controls.querySelector('#transmission-readout');
   const elevationReadout = controls.querySelector('#elevation-readout');
   const legend = controls.querySelector('legend');
+  const swing = controls.querySelector('#swing');
+  const swingReadout = controls.querySelector('#swing-readout');
+  swing.oninput = () => {
+    if (!selected || drag) return;
+    selected.swing = swing.valueAsNumber;
+    swingReadout.value = `${swing.value}°`;
+    render();
+  };
   const list = document.querySelector('#pieces');
   const seed = document.querySelector('#seed');
 
@@ -78,6 +86,8 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   }
 
   function syncControls() {
+    swing.value = selected?.swing ?? 0;
+    swingReadout.value = `${swing.value}°`;
     lock.checked = selected?.locked ?? false;
     list.replaceChildren(new Option('Choose a piece', ''));
     materials.forEach((piece, i) => list.add(new Option(`${i + 1} · ${piece.kind ?? 'rectangle'}`, String(i))));
