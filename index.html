@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Photonic · First Light</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Photonic</h1>
+      <p>Study 001 · First Light</p>
+      <div id="paper-stage" class="paper-stage">
+        <canvas id="paper" width="768" height="512" tabindex="0"
+          aria-label="First Light drawing surface" aria-describedby="keyboard-help">
+          This study requires a browser that supports Canvas.
+        </canvas>
+        <div id="selection" class="selection" aria-hidden="true" hidden></div>
+      </div>
+      <p id="keyboard-help" class="keyboard-help">On the canvas, press 1 or 2 to select a material. Use arrow keys to move it, Shift + arrows for larger steps, or Esc to deselect.</p>
+      <div class="darkroom-bar">
+        <button id="add-exposure" type="button">Add exposure</button>
+        <button id="view-development" type="button" disabled>Develop</button>
+        <button id="undo-exposure" type="button" disabled>Undo exposure</button>
+        <button id="clear-exposures" type="button" disabled>Clear sheet</button>
+        <button id="export-png" type="button" hidden>Export PNG · 2×</button>
+        <output id="sheet-status">Composition preview · 0 passes</output>
+      </div>
+      <output id="export-status" class="export-status"></output>
+      <div class="darkroom-bar">
+        <button id="save-study" type="button">Save study locally</button>
+        <button id="load-study" type="button">Load saved study</button>
+        <output id="storage-status"></output>
+      </div>
+      <fieldset id="development-controls" hidden>
+        <legend>Development</legend>
+        <div class="exposure-control">
+          <label for="paper-sensitivity">Sensitivity</label>
+          <input id="paper-sensitivity" type="range" min="0.25" max="3" step="0.05" value="1" />
+          <output id="sensitivity-readout" for="paper-sensitivity">1.00×</output>
+        </div>
+        <div class="exposure-control">
+          <label for="paper-contrast">Contrast</label>
+          <input id="paper-contrast" type="range" min="0.5" max="2" step="0.05" value="1" />
+          <output id="contrast-readout" for="paper-contrast">1.00×</output>
+        </div>
+      </fieldset>
+      <div id="exposure-settings" class="exposure-control">
+        <label for="exposure-time">Exposure time</label>
+        <input id="exposure-time" type="range" min="0" max="4" step="0.05" value="1" />
+        <output id="exposure-readout" for="exposure-time">1.00 units</output>
+      </div>
+      <fieldset id="light-controls">
+        <legend>Light source</legend>
+        <div class="exposure-control">
+          <label for="light-mode">Illumination</label>
+          <select id="light-mode">
+            <option value="even">Even</option>
+            <option value="point">Point light</option>
+          </select>
+        </div>
+        <div class="exposure-control">
+          <label for="light-intensity">Intensity</label>
+          <input id="light-intensity" type="range" min="0" max="2" step="0.05" value="1" />
+          <output id="intensity-readout" for="light-intensity">1.00×</output>
+        </div>
+        <div id="light-position" hidden>
+          <div class="exposure-control">
+            <label for="light-quality">Shadow quality</label>
+            <select id="light-quality">
+              <option value="standard">Standard · 9 samples</option>
+              <option value="fine">Fine · 32 samples</option>
+            </select>
+          </div>
+          <div class="exposure-control">
+            <label for="light-radius">Source radius</label>
+            <input id="light-radius" type="range" min="0" max="80" value="0" />
+            <output id="light-radius-readout" for="light-radius">0 units</output>
+          </div>
+          <div class="exposure-control">
+            <label for="light-x">Horizontal position</label>
+            <input id="light-x" type="range" min="0" max="100" value="50" />
+            <output id="light-x-readout" for="light-x">50%</output>
+          </div>
+          <div class="exposure-control">
+            <label for="light-y">Vertical position</label>
+            <input id="light-y" type="range" min="0" max="100" value="50" />
+            <output id="light-y-readout" for="light-y">50%</output>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset id="material-transform" disabled>
+        <legend>Selected material</legend>
+        <div class="exposure-control">
+          <label for="material-transmission">Transmission</label>
+          <input id="material-transmission" type="range" min="0" max="100" step="1" value="100" />
+          <output id="transmission-readout" for="material-transmission">—</output>
+        </div>
+        <div class="exposure-control">
+          <label for="material-elevation">Elevation (point light)</label>
+          <input id="material-elevation" type="range" min="0" max="120" step="1" value="0" />
+          <output id="elevation-readout" for="material-elevation">—</output>
+        </div>
+        <div class="exposure-control">
+          <label for="material-scale">Scale</label>
+          <input id="material-scale" type="range" min="50" max="150" step="5" value="100" />
+          <output id="scale-readout" for="material-scale">100%</output>
+        </div>
+        <div class="exposure-control">
+          <label for="material-rotation">Rotation</label>
+          <input id="material-rotation" type="range" min="-180" max="180" step="1" value="0" />
+          <output id="rotation-readout" for="material-rotation">0°</output>
+        </div>
+      </fieldset>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

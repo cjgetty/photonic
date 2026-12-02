@@ -1,0 +1,271 @@
+import { develop } from './development.js';
+import { accumulateExposure, renderExposure } from './exposure.js';
+import { enableMaterialEditing } from './interaction.js';
+import { loadStudy, saveStudy } from './storage.js';
+import { exportPng } from './export.js';
+import { writeGray } from './rendering.js';
+
+const paper = document.querySelector('#paper');
+const paperStage = document.querySelector('#paper-stage');
+const exposureSettings = document.querySelector('#exposure-settings');
+const materialControls = document.querySelector('#material-transform');
+const addExposure = document.querySelector('#add-exposure');
+const viewDevelopment = document.querySelector('#view-development');
+const undoExposure = document.querySelector('#undo-exposure');
+const clearExposures = document.querySelector('#clear-exposures');
+const exportButton = document.querySelector('#export-png');
+const exportStatus = document.querySelector('#export-status');
+const saveButton = document.querySelector('#save-study');
+const loadButton = document.querySelector('#load-study');
+const storageStatus = document.querySelector('#storage-status');
+const keyboardHelp = document.querySelector('#keyboard-help');
+const developmentControls = document.querySelector('#development-controls');
+const sensitivityControl = document.querySelector('#paper-sensitivity');
+const contrastControl = document.querySelector('#paper-contrast');
+const sensitivityReadout = document.querySelector('#sensitivity-readout');
+const contrastReadout = document.querySelector('#contrast-readout');
+const sheetStatus = document.querySelector('#sheet-status');
+const exposureControl = document.querySelector('#exposure-time');
+const exposureReadout = document.querySelector('#exposure-readout');
+const lightControls = document.querySelector('#light-controls');
+const lightMode = document.querySelector('#light-mode');
+const lightIntensity = document.querySelector('#light-intensity');
+const lightPosition = document.querySelector('#light-position');
+const lightRadius = document.querySelector('#light-radius');
+const lightQuality = document.querySelector('#light-quality');
+const lightRadiusReadout = document.querySelector('#light-radius-readout');
+const lightX = document.querySelector('#light-x');
+const lightY = document.querySelector('#light-y');
+const intensityReadout = document.querySelector('#intensity-readout');
+const lightXReadout = document.querySelector('#light-x-readout');
+const lightYReadout = document.querySelector('#light-y-readout');
+const studyInputs = [
+  exposureControl, lightMode, lightIntensity, lightX, lightY, lightRadius, lightQuality,
+  sensitivityControl, contrastControl,
+];
+
+const context = paper.getContext('2d');
+
+if (!context) {
+  throw new Error('First Light requires a Canvas 2D drawing context.');
+}
+
+const materials = [
+  { x: 96, y: 64, width: 192, height: 128, transmission: 0.5 },
+  { x: 192, y: 160, width: 192, height: 128, transmission: 0.8 },
+];
+const image = context.createImageData(paper.width, paper.height);
+const preview = new Float64Array(paper.width * paper.height);
+const accumulated = new Float64Array(preview.length);
+const exposureHistory = [];
+let developing = false;
+let exporting = false;
+let currentPass;
+
+function drawPaper(exposures, sensitivity = 1, contrast = 1) {
+  for (let pixel = 0; pixel < exposures.length; pixel++) {
+    const gray = develop(exposures[pixel], sensitivity, contrast);
+    writeGray(image.data, pixel, gray);
+  }
+
+  context.putImageData(image, 0, 0);
+}
+
+function drawDevelopedSheet() {
+  const sensitivity = sensitivityControl.valueAsNumber;
+  const contrast = contrastControl.valueAsNumber;
+  sensitivityReadout.value = `${sensitivity.toFixed(2)}×`;
+  contrastReadout.value = `${contrast.toFixed(2)}×`;
+  drawPaper(accumulated, sensitivity, contrast);
+}
+
+function updateSheetControls() {
+  const passes = exposureHistory.length;
+  const mode = developing ? 'Developed sheet' : 'Composition preview';
+  sheetStatus.value = `${mode} · ${passes} ${passes === 1 ? 'pass' : 'passes'}`;
+  viewDevelopment.textContent = developing ? 'Back to composition' : 'Develop';
+  viewDevelopment.disabled = passes === 0;
+  undoExposure.disabled = passes === 0;
+  clearExposures.disabled = passes === 0;
+  addExposure.disabled = developing || exposureControl.valueAsNumber === 0 ||
+    lightIntensity.valueAsNumber === 0;
+  paperStage.toggleAttribute('data-developed', developing);
+  exposureSettings.hidden = developing;
+  lightControls.hidden = developing;
+  materialControls.hidden = developing;
+  developmentControls.hidden = !developing;
+  keyboardHelp.hidden = developing;
+  paper.tabIndex = developing ? -1 : 0;
+  exportButton.hidden = !developing;
+  exportButton.disabled = exporting;
+}
+
+function render() {
+  if (developing) return;
+
+  const exposureTime = exposureControl.valueAsNumber;
+  const light = {
+    mode: lightMode.value,
+    intensity: lightIntensity.valueAsNumber,
+    x: lightX.valueAsNumber / 100 * (paper.width - 1),
+    y: lightY.valueAsNumber / 100 * (paper.height - 1),
+    height: 240,
+    radius: lightRadius.valueAsNumber,
+    quality: lightQuality.value,
+  };
+  exposureReadout.value = `${exposureTime.toFixed(2)} units`;
+  intensityReadout.value = `${light.intensity.toFixed(2)}×`;
+  lightPosition.hidden = light.mode === 'even';
+  lightRadiusReadout.value = `${light.radius} units`;
+  lightXReadout.value = `${lightX.value}%`;
+  lightYReadout.value = `${lightY.value}%`;
+  currentPass = { time: exposureTime, light, materials: materials.map((material) => ({ ...material })) };
+  renderExposure(preview, paper.width, currentPass);
+
+  drawPaper(preview);
+  updateSheetControls();
+}
+
+addExposure.addEventListener('click', () => {
+  exposureHistory.push({ previous: accumulated.slice(), pass: currentPass });
+  accumulateExposure(accumulated, preview);
+
+  updateSheetControls();
+});
+
+viewDevelopment.addEventListener('click', () => {
+  developing = !developing;
+  if (developing) {
+    drawDevelopedSheet();
+    updateSheetControls();
+  } else {
+    render();
+  }
+});
+
+undoExposure.addEventListener('click', () => {
+  const entry = exposureHistory.pop();
+  if (!entry) return;
+
+  accumulated.set(entry.previous);
+  if (developing && exposureHistory.length > 0) {
+    drawDevelopedSheet();
+    updateSheetControls();
+  } else {
+    developing = false;
+    render();
+  }
+  if (exposureHistory.length === 0) exposureControl.focus();
+});
+
+clearExposures.addEventListener('click', () => {
+  accumulated.fill(0);
+  exposureHistory.length = 0;
+  developing = false;
+  render();
+  exposureControl.focus();
+});
+
+exportButton.addEventListener('click', async () => {
+  exporting = true;
+  exportStatus.value = 'Rendering 2× PNG…';
+  updateSheetControls();
+
+  try {
+    await exportPng(
+      paper, exposureHistory.map((entry) => entry.pass),
+      sensitivityControl.valueAsNumber, contrastControl.valueAsNumber,
+    );
+    exportStatus.value = 'PNG ready. Check your downloads.';
+  } catch (error) {
+    console.error(error);
+    exportStatus.value = 'PNG export failed. Try again.';
+  } finally {
+    exporting = false;
+    updateSheetControls();
+  }
+});
+
+function setStorageBusy(busy) {
+  saveButton.disabled = busy;
+  loadButton.disabled = busy;
+}
+
+saveButton.addEventListener('click', async () => {
+  setStorageBusy(true);
+  storageStatus.value = 'Saving study…';
+
+  try {
+    await saveStudy({
+      version: 1,
+      inputs: Object.fromEntries(studyInputs.map((input) => [input.id, input.value])),
+      materials: materials.map((material) => ({ ...material })),
+      passes: exposureHistory.map((entry) => entry.pass),
+      developing,
+    });
+    storageStatus.value = 'Study saved in this browser.';
+  } catch (error) {
+    console.error(error);
+    storageStatus.value = 'Could not save the study.';
+  } finally {
+    setStorageBusy(false);
+  }
+});
+
+loadButton.addEventListener('click', async () => {
+  setStorageBusy(true);
+  storageStatus.value = 'Loading study…';
+
+  try {
+    const study = await loadStudy();
+    if (!study) {
+      storageStatus.value = 'No saved study in this browser.';
+      return;
+    }
+    if (study.version !== 1) throw new Error('Unsupported study version.');
+
+    const restored = new Float64Array(preview.length);
+    const passExposure = new Float64Array(preview.length);
+    const history = study.passes.map((pass) => {
+      const previous = restored.slice();
+      renderExposure(passExposure, paper.width, pass);
+      accumulateExposure(restored, passExposure);
+      return { previous, pass };
+    });
+
+    for (const input of studyInputs) {
+      if (input === lightQuality) {
+        input.value = study.inputs[input.id] ?? 'standard';
+      } else {
+        input.value = study.inputs[input.id];
+      }
+    }
+    materials.splice(0, materials.length, ...study.materials);
+    accumulated.set(restored);
+    exposureHistory.length = 0;
+    for (const entry of history) exposureHistory.push(entry);
+    clearSelection();
+    developing = study.developing && history.length > 0;
+    if (developing) {
+      drawDevelopedSheet();
+      updateSheetControls();
+    } else {
+      render();
+    }
+    storageStatus.value = 'Saved study loaded.';
+  } catch (error) {
+    console.error(error);
+    storageStatus.value = 'Could not load the saved study.';
+  } finally {
+    setStorageBusy(false);
+  }
+});
+
+developmentControls.addEventListener('input', drawDevelopedSheet);
+exposureControl.addEventListener('input', render);
+lightControls.addEventListener('input', render);
+const clearSelection = enableMaterialEditing(
+  paper, materials, document.querySelector('#selection'),
+  materialControls, render,
+);
+render();

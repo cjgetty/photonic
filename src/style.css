@@ -1,0 +1,163 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #e8e8e3;
+  background: #171717;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  width: min(768px, calc(100% - 2rem));
+  margin: 3rem auto;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0.5rem 0 1.5rem;
+  color: #898989;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.paper-stage {
+  position: relative;
+}
+
+.paper-stage[data-developed] canvas {
+  pointer-events: none;
+}
+
+.paper-stage[data-developed] .selection {
+  visibility: hidden;
+}
+
+.darkroom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  font: 0.875rem ui-monospace, monospace;
+}
+
+.darkroom-bar button {
+  font: inherit;
+  color: inherit;
+  background: #111;
+  border: 1px solid #606060;
+  padding: 0.45rem 0.65rem;
+}
+
+.darkroom-bar button:enabled:hover {
+  border-color: #e8e8e3;
+}
+
+.darkroom-bar button:disabled {
+  opacity: 0.45;
+}
+
+.darkroom-bar output {
+  margin-inline-start: auto;
+  color: #a5a5a5;
+}
+
+.keyboard-help {
+  margin: 0.625rem 0 0;
+  color: #a5a5a5;
+  font-size: 0.75rem;
+}
+
+.export-status:not(:empty) {
+  display: block;
+  margin-top: 0.5rem;
+  font: 0.75rem ui-monospace, monospace;
+  color: #a5a5a5;
+}
+
+.exposure-control[hidden] {
+  display: none;
+}
+
+.selection {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #e8e8e3;
+  box-shadow: 0 0 0 1px #171717;
+  pointer-events: none;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #e8e8e3;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.exposure-control {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+
+.exposure-control input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: #c84032;
+}
+
+.exposure-control select {
+  width: fit-content;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  background: #111;
+  border: 1px solid #606060;
+  border-radius: 0;
+  padding: 0.25rem 0.5rem;
+}
+
+.exposure-control output {
+  min-width: 10ch;
+  text-align: end;
+  color: #a5a5a5;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 1.5rem 0 0;
+  padding: 0 0 0.5rem;
+  border: 0;
+  border-top: 1px solid #454545;
+}
+
+legend {
+  padding: 0 0.75rem 0 0;
+  color: #a5a5a5;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 420px) {
+  .exposure-control {
+    grid-template-columns: 1fr auto;
+  }
+
+  .exposure-control input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
