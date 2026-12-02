@@ -207,3 +207,11 @@ legend {
     min-height: 44px;
   }
 }
+.workflow h2 {
+  margin: 2rem 0 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.workflow details { margin-top: 1rem; }
+.workflow summary { cursor: pointer; }
+.workflow .control-note { margin: 0.5rem 0; font-size: 0.8rem; }

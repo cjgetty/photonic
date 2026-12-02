@@ -106,6 +106,8 @@ function updateSheetControls() {
   materialControls.hidden = developing;
   document.querySelector('#tray').hidden = developing;
   developmentControls.hidden = !developing;
+  document.querySelector('#preparation').hidden = developing;
+  document.querySelector('#develop-hint').hidden = passes > 0;
   keyboardHelp.hidden = developing;
   paper.tabIndex = developing ? -1 : 0;
   exportButton.hidden = !developing;
@@ -232,7 +234,7 @@ function displayContactSheet() {
   showProofs(document.querySelector('#proofs'), proofs, paper, proof => {
     for (const input of proofInputs) input.value = proof.inputs[input.id];
     materials.splice(0, materials.length, ...proof.pass.materials.map(piece => ({ ...piece })));
-    clearSelection();
+    selectStudyMaterial();
     render();
   });
 }
@@ -304,7 +306,7 @@ loadButton.addEventListener('click', async () => {
     accumulated.set(restored);
     exposureHistory.length = 0;
     for (const entry of history) exposureHistory.push(entry);
-    clearSelection();
+    selectStudyMaterial();
     developing = study.developing && history.length > 0;
     proofs = study.proofs ?? [];
     displayContactSheet();
@@ -327,7 +329,7 @@ developmentControls.addEventListener('input', drawDevelopedSheet);
 stock.onchange = () => developing ? drawDevelopedSheet() : render();
 exposureControl.addEventListener('input', schedulePreview);
 lightControls.addEventListener('input', schedulePreview);
-const clearSelection = enableMaterialEditing(
+const selectStudyMaterial = enableMaterialEditing(
   paper, materials, document.querySelector('#selection'),
   materialControls, schedulePreview,
 );

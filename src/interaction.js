@@ -50,7 +50,7 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   };
   controls.querySelector('#remove-piece').onclick = () => {
     materials.splice(materials.indexOf(selected), 1);
-    select(null);
+    select(materials[0]);
     render();
   };
   function scatter() {
@@ -64,7 +64,10 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
     seed.value = crypto.getRandomValues(new Uint32Array(1))[0];
     scatter();
   };
-  syncControls();
+  function selectDefault() {
+    select(materials.find(piece => piece.kind === 'loop') ?? materials[0]);
+  }
+  selectDefault();
 
   function paperPoint(event) {
     const bounds = paper.getBoundingClientRect();
@@ -93,7 +96,9 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
     materials.forEach((piece, i) => list.add(new Option(`${i + 1} · ${piece.kind ?? 'rectangle'}`, String(i))));
     list.value = selected ? String(materials.indexOf(selected)) : '';
     controls.disabled = !selected || !!drag;
-    legend.textContent = selected ? `Material ${materials.indexOf(selected) + 1}` : 'Selected material';
+    legend.textContent = selected
+      ? `Editing ${selected.kind ?? 'rectangle'} · piece ${materials.indexOf(selected) + 1}`
+      : materials.length ? 'Choose a piece above to edit its sweep and position' : 'Add a piece to adjust its sweep and position';
     scale.value = selected?.scale ?? 100;
     rotation.value = selected?.rotation ?? 0;
     scaleReadout.value = `${scale.value}%`;
@@ -211,10 +216,8 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   paper.addEventListener('pointercancel', stopDragging);
   paper.addEventListener('lostpointercapture', stopDragging);
 
-  return function clearSelection() {
+  return function selectStudyMaterial() {
     drag = null;
-    selected = null;
-    showSelection(selected);
-    syncControls();
+    selectDefault();
   };
 }
