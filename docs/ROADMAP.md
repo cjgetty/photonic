@@ -2,6 +2,8 @@
 
 The schedule is provisional. Comprehension and correctness guide the pace.
 
+The next artistic cycle is proposed in [Photonic v02 · Material studies](V02.md), including its technical stack, artist references, and print reviews.
+
 | Release | Target | Scope |
 | --- | --- | --- |
 | V.001 · The Exposure Engine | Weeks 1–2 | First Light renders per-pixel material transmission and grayscale development with a live exposure-time preview. |
