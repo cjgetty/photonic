@@ -24,9 +24,21 @@ export function sampledExposureAt(x, y, samples, exposureTime) {
   return exposure;
 }
 
-export function renderExposure(buffer, width, pass) {
+export function renderExposure(buffer, width, pass, sampleStep = 1) {
   const samples = sampleLight(pass.light, pass.materials);
   const height = buffer.length / width;
+
+  if (sampleStep > 1) {
+    for (let y = 0; y < height; y += sampleStep) {
+      for (let x = 0; x < width; x += sampleStep) {
+        const exposure = sampledExposureAt(x, y, samples, pass.time);
+        for (let row = y; row < Math.min(y + sampleStep, height); row++) {
+          buffer.fill(exposure, row * width + x, row * width + Math.min(x + sampleStep, width));
+        }
+      }
+    }
+    return;
+  }
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {

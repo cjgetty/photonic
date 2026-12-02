@@ -37,5 +37,6 @@
 
 - Verified a two-pass study in Chrome with a temporary profile. Closed and reopened Chrome, compared grayscale samples from the restored study, undid a pass, and checked the downloaded PNG signature and 1536 × 1024 dimensions.
 - Checked the layout at 320 CSS pixels in Chrome. Verified that a burst of ten light-position changes produced one preview draw and that adding a pass captured pending input immediately. One headless Fine-mode check took about 122 ms from the input burst to the next frame.
+- Reduced interactive Fine previews to one exposure sample per 2 × 2 pixel block and restored full detail after input settled. A headless Chrome check produced the first preview in about 40 ms and verified that a pass added during the preview matched the full-resolution frame pixel for pixel.
 - Exercise for review: run the local server, inspect the canvas in browser developer tools, and change its HTML width. Compare how changing the HTML width and changing its CSS width affect the canvas.
 - Open question: how do canvas pixel dimensions differ from its size on the page?

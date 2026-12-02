@@ -62,6 +62,7 @@ let developing = false;
 let exporting = false;
 let currentPass;
 let pendingPreview = null;
+let settlePreview = null;
 
 function drawPaper(exposures, sensitivity = 1, contrast = 1) {
   for (let pixel = 0; pixel < exposures.length; pixel++) {
@@ -101,13 +102,14 @@ function updateSheetControls() {
   exportButton.disabled = exporting;
 }
 
-function render() {
-  if (developing) return;
-
-  if (pendingPreview !== null) {
-    cancelAnimationFrame(pendingPreview);
+function render(sampleStep = 1) {
+  if (sampleStep === 1) {
+    if (pendingPreview !== null) cancelAnimationFrame(pendingPreview);
+    if (settlePreview !== null) clearTimeout(settlePreview);
     pendingPreview = null;
+    settlePreview = null;
   }
+  if (developing) return;
 
   const exposureTime = exposureControl.valueAsNumber;
   const light = {
@@ -126,23 +128,29 @@ function render() {
   lightXReadout.value = `${lightX.value}%`;
   lightYReadout.value = `${lightY.value}%`;
   currentPass = { time: exposureTime, light, materials: materials.map((material) => ({ ...material })) };
-  renderExposure(preview, paper.width, currentPass);
+  renderExposure(preview, paper.width, currentPass, sampleStep);
 
   drawPaper(preview);
   updateSheetControls();
 }
 
 function schedulePreview() {
-  if (developing || pendingPreview !== null) return;
+  if (developing) return;
+
+  const useDraft = lightMode.value === 'point' && lightQuality.value === 'fine' &&
+    lightRadius.valueAsNumber > 0;
+  if (settlePreview !== null) clearTimeout(settlePreview);
+  settlePreview = useDraft ? setTimeout(() => render(), 120) : null;
+  if (pendingPreview !== null) cancelAnimationFrame(pendingPreview);
 
   pendingPreview = requestAnimationFrame(() => {
     pendingPreview = null;
-    render();
+    render(useDraft ? 2 : 1);
   });
 }
 
 addExposure.addEventListener('click', () => {
-  if (pendingPreview !== null) render();
+  if (pendingPreview !== null || settlePreview !== null) render();
   if (addExposure.disabled) return;
 
   exposureHistory.push({ previous: accumulated.slice(), pass: currentPass });
