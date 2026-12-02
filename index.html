@@ -10,6 +10,13 @@
     <main>
       <h1>Photonic</h1>
       <p>Study 002 · Contact / Lift</p>
+      <p id="startup-status" role="status">Loading the darkroom…</p>
+      <script>
+        if (location.protocol === 'file:') {
+          document.getElementById('startup-status').textContent =
+            'Open the local Vite address to draw on the canvas. Start it with npm.cmd run dev -- --open.';
+        }
+      </script>
       <div id="paper-stage" class="paper-stage">
         <canvas id="paper" width="768" height="512" tabindex="0"
           aria-label="Photogram drawing surface" aria-describedby="keyboard-help">

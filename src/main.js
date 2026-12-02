@@ -305,3 +305,4 @@ const clearSelection = enableMaterialEditing(
   materialControls, schedulePreview,
 );
 render();
+document.querySelector('#startup-status').hidden = true;
