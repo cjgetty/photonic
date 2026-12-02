@@ -2,6 +2,8 @@
 
 ## v02 · Contact / Lift
 
+Scatter proofs now pairs a torn translucent fragment with six seeded arrangements. The fragment's contour and fiber density travel with it. In Chrome, six distinct proofs rendered, a pinned proof survived regeneration, and loading the saved study reproduced the proof sheet pixel for pixel.
+
 The material tray starts with a raised open loop and a perforated contact sheet. Seeded scatter rearranges their positions and angles. Warm fiber paper uses a warm highlight base, a lifted black floor, fine grain, and directional tooth fixed to sheet coordinates. These are visual approximations. Neutral smooth reproduces the original grayscale response for older studies.
 
 ## Week 1, Session 1

@@ -62,12 +62,16 @@
         <div class="darkroom-bar">
           <label>Piece <select id="pieces"></select></label>
           <button id="add-loop">Add loop</button><button id="add-screen">Add screen</button>
+          <button id="add-fragment">Add torn fragment</button>
         </div>
         <div class="darkroom-bar">
           <label>Seed <input id="seed" type="number" min="0" max="4294967295" value="41" required></label>
           <label>Region <select id="region"><option>Center</option><option>Left</option><option>Right</option></select></label>
           <button id="scatter">Scatter</button><button id="reroll">Re-roll</button>
+          <label>Spread <input id="spread" type="range" min="0.25" max="1.5" step="0.05" value="1"></label>
+          <button id="make-proofs">Make six proofs</button>
         </div>
+        <div id="proofs"></div>
       </fieldset>
       <label class="stock-choice">Paper stock <select id="stock"><option value="fiber">Warm fiber</option><option value="neutral">Neutral smooth</option></select></label>
       <fieldset id="light-controls">
@@ -111,6 +115,7 @@
       </fieldset>
       <fieldset id="material-transform" disabled>
         <legend>Selected material</legend>
+        <label><input id="lock-piece" type="checkbox"> Lock during scatter</label>
         <div class="darkroom-bar"><button id="duplicate-piece">Duplicate</button><button id="remove-piece">Remove</button></div>
         <div class="exposure-control">
           <label for="material-transmission">Transmission</label>

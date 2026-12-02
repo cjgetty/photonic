@@ -43,6 +43,17 @@ p {
   width: 12ch;
 }
 
+#proofs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.6rem;
+}
+#proofs > div { margin-top: 0.75rem; }
+#proofs button { background: #171717; color: inherit; border: 1px solid #555; cursor: pointer; }
+#proofs button:first-child { width: 100%; padding: 0.25rem; }
+#proofs canvas { cursor: pointer; }
+#proofs button[aria-pressed="true"] { background: #e8e8e3; color: #171717; }
+
 .paper-stage[data-developed] canvas {
   pointer-events: none;
 }

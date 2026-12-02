@@ -23,7 +23,9 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   }
 
   list.onchange = () => select(materials[list.value]);
-  for (const kind of ['loop', 'screen']) {
+  const lock = controls.querySelector('#lock-piece');
+  lock.onchange = () => { selected.locked = lock.checked; };
+  for (const kind of ['loop', 'screen', 'fragment']) {
     document.querySelector(`#add-${kind}`).onclick = () => {
       const piece = createMaterial(kind);
       materials.push(piece);
@@ -45,7 +47,7 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   };
   function scatter() {
     if (!seed.reportValidity()) return;
-    scatterMaterials(materials, Number(seed.value), paper.width, paper.height, document.querySelector('#region').value);
+    scatterMaterials(materials, Number(seed.value), paper.width, paper.height, document.querySelector('#region').value, document.querySelector('#spread').valueAsNumber);
     select(selected);
     render();
   }
@@ -76,6 +78,7 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   }
 
   function syncControls() {
+    lock.checked = selected?.locked ?? false;
     list.replaceChildren(new Option('Choose a piece', ''));
     materials.forEach((piece, i) => list.add(new Option(`${i + 1} · ${piece.kind ?? 'rectangle'}`, String(i))));
     list.value = selected ? String(materials.indexOf(selected)) : '';

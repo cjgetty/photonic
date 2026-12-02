@@ -10,7 +10,7 @@ export function materialGeometry(material) {
   };
 }
 
-export function containsPoint(material, x, y) {
+export function materialCoverage(material, x, y) {
   const { centerX, centerY, halfWidth, halfHeight, cos, sin } =
     material.geometry ?? materialGeometry(material);
   const dx = x - centerX;
@@ -18,21 +18,34 @@ export function containsPoint(material, x, y) {
   const localX = dx * cos + dy * sin;
   const localY = -dx * sin + dy * cos;
 
-  if (localX < -halfWidth || localX >= halfWidth || localY < -halfHeight || localY >= halfHeight) return false;
+  if (localX < -halfWidth || localX >= halfWidth || localY < -halfHeight || localY >= halfHeight) return 0;
   const u = localX / halfWidth;
   const v = localY / halfHeight;
+  if (material.kind === 'fragment') {
+    const phase = material.detailSeed % 1000;
+    const contour = 0.94 - 0.19 * u + 0.056 * Math.sin(12 * u + phase) +
+      0.025 * Math.sin(89 * u + phase);
+    const distance = Math.abs(v - 0.12 * Math.sin(3 * u)) / contour;
+    if (distance > 1 || u * u + 0.5 * v * v > 1) return 0;
+    const fibers = Math.sin(115 * v + 6 * Math.sin(2.8 * u + phase));
+    return Math.min(1, (1 - distance) * 9) * (0.42 + 0.36 * (1 - distance) + 0.16 * fibers);
+  }
   if (material.kind === 'loop') {
     const r = u * u + v * v;
-    return r < 1 && r > 0.78 && !(u > 0.6 && v > 0 && v < 0.25);
+    return Number(r < 1 && r > 0.78 && !(u > 0.6 && v > 0 && v < 0.25));
   }
   if (material.kind === 'screen') {
     const row = (v + 1) * 7;
     const col = (u + 1) * 12 + (Math.floor(row) % 2) / 2;
     const hx = col % 1 - 0.5;
     const hy = row % 1 - 0.5;
-    return hx * hx + hy * hy > 0.05;
+    return Number(hx * hx + hy * hy > 0.05);
   }
-  return true;
+  return 1;
+}
+
+export function containsPoint(material, x, y) {
+  return materialCoverage(material, x, y) > 0;
 }
 
 export function constrainPosition(material, x, y, paperWidth, paperHeight) {

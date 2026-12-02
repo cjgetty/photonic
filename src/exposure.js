@@ -1,12 +1,14 @@
-import { containsPoint } from './materials.js';
+import { materialCoverage } from './materials.js';
 import { incidentIntensityAt, sampleLight } from './light.js';
 
 export function exposureAt(x, y, materials, incidentIntensity, exposureTime) {
   let irradiance = incidentIntensity;
 
   for (const material of materials) {
-    if (containsPoint(material, x, y)) {
-      irradiance *= material.transmission;
+    const coverage = materialCoverage(material, x, y);
+    if (coverage === 1) irradiance *= material.transmission;
+    else if (coverage > 0) {
+      irradiance *= 1 - coverage * (1 - material.transmission);
     }
   }
 

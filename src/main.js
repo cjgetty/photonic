@@ -5,6 +5,7 @@ import { loadStudy, saveStudy } from './storage.js';
 import { exportPng } from './export.js';
 import { writePrintPixel } from './rendering.js';
 import { createMaterial } from './tray.js';
+import { makeProofs, showProofs } from './proofs.js';
 
 const paper = document.querySelector('#paper');
 const paperStage = document.querySelector('#paper-stage');
@@ -47,7 +48,10 @@ const studyInputs = [
 const stock = document.querySelector('#stock');
 const seed = document.querySelector('#seed');
 const region = document.querySelector('#region');
-studyInputs.push(stock, seed, region);
+const spread = document.querySelector('#spread');
+studyInputs.push(stock, seed, region, spread);
+const proofInputs = studyInputs.filter(input => input !== sensitivityControl && input !== contrastControl);
+let proofs = [];
 
 const context = paper.getContext('2d');
 
@@ -223,6 +227,23 @@ function setStorageBusy(busy) {
   loadButton.disabled = busy;
 }
 
+function displayContactSheet() {
+  showProofs(document.querySelector('#proofs'), proofs, paper, proof => {
+    for (const input of proofInputs) input.value = proof.inputs[input.id];
+    materials.splice(0, materials.length, ...proof.pass.materials.map(piece => ({ ...piece })));
+    clearSelection();
+    render();
+  });
+}
+
+document.querySelector('#make-proofs').onclick = () => {
+  if (!seed.reportValidity()) return;
+  render();
+  const inputs = Object.fromEntries(proofInputs.map(input => [input.id, input.value]));
+  proofs = makeProofs(proofs, currentPass, inputs, paper.width, paper.height);
+  displayContactSheet();
+};
+
 saveButton.addEventListener('click', async () => {
   setStorageBusy(true);
   storageStatus.value = 'Saving study…';
@@ -230,6 +251,7 @@ saveButton.addEventListener('click', async () => {
   try {
     await saveStudy({
       version: 1,
+      proofs,
       inputs: Object.fromEntries(studyInputs.map((input) => [input.id, input.value])),
       materials: materials.map((material) => ({ ...material })),
       passes: exposureHistory.map((entry) => entry.pass),
@@ -266,7 +288,9 @@ loadButton.addEventListener('click', async () => {
     });
 
     for (const input of studyInputs) {
-      if (input === stock || input === seed || input === region) {
+      if (input === spread) {
+        input.value = study.inputs[input.id] ?? '1';
+      } else if (input === stock || input === seed || input === region) {
         const fallback = input === stock ? 'neutral' : input === seed ? '41' : 'Center';
         input.value = study.inputs[input.id] ?? fallback;
       } else if (input === lightQuality) {
@@ -281,6 +305,8 @@ loadButton.addEventListener('click', async () => {
     for (const entry of history) exposureHistory.push(entry);
     clearSelection();
     developing = study.developing && history.length > 0;
+    proofs = study.proofs ?? [];
+    displayContactSheet();
     if (developing) {
       drawDevelopedSheet();
       updateSheetControls();
