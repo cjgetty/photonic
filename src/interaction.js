@@ -1,4 +1,5 @@
 import { constrainPosition, containsPoint } from './materials.js';
+import { createMaterial, scatterMaterials } from './tray.js';
 
 export function enableMaterialEditing(paper, materials, outline, controls, render) {
   let drag = null;
@@ -12,6 +13,48 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   const transmissionReadout = controls.querySelector('#transmission-readout');
   const elevationReadout = controls.querySelector('#elevation-readout');
   const legend = controls.querySelector('legend');
+  const list = document.querySelector('#pieces');
+  const seed = document.querySelector('#seed');
+
+  function select(piece) {
+    selected = piece;
+    showSelection(piece);
+    syncControls();
+  }
+
+  list.onchange = () => select(materials[list.value]);
+  for (const kind of ['loop', 'screen']) {
+    document.querySelector(`#add-${kind}`).onclick = () => {
+      const piece = createMaterial(kind);
+      materials.push(piece);
+      select(piece);
+      render();
+    };
+  }
+  controls.querySelector('#duplicate-piece').onclick = () => {
+    const copy = { ...selected };
+    Object.assign(copy, constrainPosition(copy, copy.x + 16, copy.y + 16, paper.width, paper.height));
+    materials.push(copy);
+    select(copy);
+    render();
+  };
+  controls.querySelector('#remove-piece').onclick = () => {
+    materials.splice(materials.indexOf(selected), 1);
+    select(null);
+    render();
+  };
+  function scatter() {
+    if (!seed.reportValidity()) return;
+    scatterMaterials(materials, Number(seed.value), paper.width, paper.height, document.querySelector('#region').value);
+    select(selected);
+    render();
+  }
+  document.querySelector('#scatter').onclick = scatter;
+  document.querySelector('#reroll').onclick = () => {
+    seed.value = crypto.getRandomValues(new Uint32Array(1))[0];
+    scatter();
+  };
+  syncControls();
 
   function paperPoint(event) {
     const bounds = paper.getBoundingClientRect();
@@ -33,6 +76,9 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   }
 
   function syncControls() {
+    list.replaceChildren(new Option('Choose a piece', ''));
+    materials.forEach((piece, i) => list.add(new Option(`${i + 1} · ${piece.kind ?? 'rectangle'}`, String(i))));
+    list.value = selected ? String(materials.indexOf(selected)) : '';
     controls.disabled = !selected || !!drag;
     legend.textContent = selected ? `Material ${materials.indexOf(selected) + 1}` : 'Selected material';
     scale.value = selected?.scale ?? 100;

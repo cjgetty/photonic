@@ -3,7 +3,8 @@ import { accumulateExposure, renderExposure } from './exposure.js';
 import { enableMaterialEditing } from './interaction.js';
 import { loadStudy, saveStudy } from './storage.js';
 import { exportPng } from './export.js';
-import { writeGray } from './rendering.js';
+import { writePrintPixel } from './rendering.js';
+import { createMaterial } from './tray.js';
 
 const paper = document.querySelector('#paper');
 const paperStage = document.querySelector('#paper-stage');
@@ -43,6 +44,10 @@ const studyInputs = [
   exposureControl, lightMode, lightIntensity, lightX, lightY, lightRadius, lightQuality,
   sensitivityControl, contrastControl,
 ];
+const stock = document.querySelector('#stock');
+const seed = document.querySelector('#seed');
+const region = document.querySelector('#region');
+studyInputs.push(stock, seed, region);
 
 const context = paper.getContext('2d');
 
@@ -51,8 +56,7 @@ if (!context) {
 }
 
 const materials = [
-  { x: 96, y: 64, width: 192, height: 128, transmission: 0.5 },
-  { x: 192, y: 160, width: 192, height: 128, transmission: 0.8 },
+  createMaterial('screen'), createMaterial('loop'),
 ];
 const image = context.createImageData(paper.width, paper.height);
 const preview = new Float64Array(paper.width * paper.height);
@@ -65,9 +69,10 @@ let pendingPreview = null;
 let settlePreview = null;
 
 function drawPaper(exposures, sensitivity = 1, contrast = 1) {
+  const paperStock = stock.value;
   for (let pixel = 0; pixel < exposures.length; pixel++) {
     const gray = develop(exposures[pixel], sensitivity, contrast);
-    writeGray(image.data, pixel, gray);
+    writePrintPixel(image.data, pixel, gray, pixel % image.width, Math.floor(pixel / image.width), paperStock);
   }
 
   context.putImageData(image, 0, 0);
@@ -95,6 +100,7 @@ function updateSheetControls() {
   exposureSettings.hidden = developing;
   lightControls.hidden = developing;
   materialControls.hidden = developing;
+  document.querySelector('#tray').hidden = developing;
   developmentControls.hidden = !developing;
   keyboardHelp.hidden = developing;
   paper.tabIndex = developing ? -1 : 0;
@@ -200,7 +206,7 @@ exportButton.addEventListener('click', async () => {
   try {
     await exportPng(
       paper, exposureHistory.map((entry) => entry.pass),
-      sensitivityControl.valueAsNumber, contrastControl.valueAsNumber,
+      sensitivityControl.valueAsNumber, contrastControl.valueAsNumber, stock.value,
     );
     exportStatus.value = 'PNG ready. Check your downloads.';
   } catch (error) {
@@ -260,7 +266,10 @@ loadButton.addEventListener('click', async () => {
     });
 
     for (const input of studyInputs) {
-      if (input === lightQuality) {
+      if (input === stock || input === seed || input === region) {
+        const fallback = input === stock ? 'neutral' : input === seed ? '41' : 'Center';
+        input.value = study.inputs[input.id] ?? fallback;
+      } else if (input === lightQuality) {
         input.value = study.inputs[input.id] ?? 'standard';
       } else {
         input.value = study.inputs[input.id];
@@ -288,6 +297,7 @@ loadButton.addEventListener('click', async () => {
 });
 
 developmentControls.addEventListener('input', drawDevelopedSheet);
+stock.onchange = () => developing ? drawDevelopedSheet() : render();
 exposureControl.addEventListener('input', schedulePreview);
 lightControls.addEventListener('input', schedulePreview);
 const clearSelection = enableMaterialEditing(

@@ -18,11 +18,30 @@ export function containsPoint(material, x, y) {
   const localX = dx * cos + dy * sin;
   const localY = -dx * sin + dy * cos;
 
-  return localX >= -halfWidth && localX < halfWidth &&
-    localY >= -halfHeight && localY < halfHeight;
+  if (localX < -halfWidth || localX >= halfWidth || localY < -halfHeight || localY >= halfHeight) return false;
+  const u = localX / halfWidth;
+  const v = localY / halfHeight;
+  if (material.kind === 'loop') {
+    const r = u * u + v * v;
+    return r < 1 && r > 0.78 && !(u > 0.6 && v > 0 && v < 0.25);
+  }
+  if (material.kind === 'screen') {
+    const row = (v + 1) * 7;
+    const col = (u + 1) * 12 + (Math.floor(row) % 2) / 2;
+    const hx = col % 1 - 0.5;
+    const hy = row % 1 - 0.5;
+    return hx * hx + hy * hy > 0.05;
+  }
+  return true;
 }
 
 export function constrainPosition(material, x, y, paperWidth, paperHeight) {
+  if (material.kind) {
+    return {
+      x: Math.max(-material.width / 2, Math.min(paperWidth - material.width / 2, x)),
+      y: Math.max(-material.height / 2, Math.min(paperHeight - material.height / 2, y)),
+    };
+  }
   const angle = (material.rotation ?? 0) * Math.PI / 180;
   const cos = Math.abs(Math.cos(angle));
   const sin = Math.abs(Math.sin(angle));

@@ -1,9 +1,9 @@
 import { develop } from './development.js';
 import { sampledExposureAt } from './exposure.js';
 import { sampleLight } from './light.js';
-import { writeGray } from './rendering.js';
+import { writePrintPixel } from './rendering.js';
 
-export async function exportPng(paper, passes, sensitivity, contrast) {
+export async function exportPng(paper, passes, sensitivity, contrast, stock) {
   const scale = 2;
   const canvas = document.createElement('canvas');
   canvas.width = paper.width * scale;
@@ -22,7 +22,7 @@ export async function exportPng(paper, passes, sensitivity, contrast) {
       for (const pass of prepared) {
         exposure += sampledExposureAt(x / scale, y / scale, pass.samples, pass.time);
       }
-      writeGray(image.data, y * image.width + x, develop(exposure, sensitivity, contrast));
+      writePrintPixel(image.data, y * image.width + x, develop(exposure, sensitivity, contrast), x / scale, y / scale, stock);
     }
 
     // Let the browser handle input and paint status between batches of rows.
@@ -36,7 +36,7 @@ export async function exportPng(paper, passes, sensitivity, contrast) {
   const url = URL.createObjectURL(png);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'photonic-first-light.png';
+  link.download = 'photonic-print.png';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

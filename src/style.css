@@ -28,7 +28,19 @@ p {
 }
 
 .paper-stage {
+  overflow: hidden;
   position: relative;
+}
+
+.stock-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+#seed {
+  width: 12ch;
 }
 
 .paper-stage[data-developed] canvas {

@@ -1,5 +1,9 @@
 # Learning log
 
+## v02 · Contact / Lift
+
+The material tray starts with a raised open loop and a perforated contact sheet. Seeded scatter rearranges their positions and angles. Warm fiber paper uses a warm highlight base, a lifted black floor, fine grain, and directional tooth fixed to sheet coordinates. These are visual approximations. Neutral smooth reproduces the original grayscale response for older studies.
+
 ## Week 1, Session 1
 
 - Verified Node.js, npm, and Git in PowerShell.
