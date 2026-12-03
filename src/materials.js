@@ -1,6 +1,9 @@
+import { specimenMask, sampleMask } from './objects.js';
+
 export function materialGeometry(material) {
   const angle = (material.rotation ?? 0) * Math.PI / 180;
   return {
+    mask: specimenMask(material.kind, material.detailSeed),
     halfWidth: material.width / 2,
     halfHeight: material.height / 2,
     centerX: material.x + material.width / 2,
@@ -11,7 +14,7 @@ export function materialGeometry(material) {
 }
 
 export function materialCoverage(material, x, y) {
-  const { centerX, centerY, halfWidth, halfHeight, cos, sin } =
+  const { centerX, centerY, halfWidth, halfHeight, cos, sin, mask } =
     material.geometry ?? materialGeometry(material);
   const dx = x - centerX;
   const dy = y - centerY;
@@ -24,6 +27,7 @@ export function materialCoverage(material, x, y) {
   if (localX < -halfWidth || localX >= halfWidth || localY < -halfHeight || localY >= halfHeight) return 0;
   const u = localX / halfWidth;
   const v = localY / halfHeight;
+  if (mask) return sampleMask(mask, u, v);
   if (material.kind === 'fragment') {
     const phase = material.detailSeed % 1000;
     const contour = 0.94 - 0.19 * u + 0.056 * Math.sin(12 * u + phase) +
@@ -35,6 +39,10 @@ export function materialCoverage(material, x, y) {
   }
   if (material.kind === 'loop') {
     const r = u * u + v * v;
+    if (material.softEdge) {
+      const gap = Math.max(0.6 - u, -v, v - 0.25);
+      return Math.min(1, Math.max(0, Math.min(1 - r, r - 0.78, gap) / 0.035));
+    }
     return Number(r < 1 && r > 0.78 && !(u > 0.6 && v > 0 && v < 0.25));
   }
   if (material.kind === 'screen') {

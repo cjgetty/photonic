@@ -1,5 +1,8 @@
 import { constrainPosition, containsPoint } from './materials.js';
 import { createMaterial, scatterMaterials } from './tray.js';
+import { objects } from './objects.js';
+
+const pieceName = piece => objects[piece.kind]?.[0] ?? 'Rectangle';
 
 export function enableMaterialEditing(paper, materials, outline, controls, render) {
   let drag = null;
@@ -35,14 +38,14 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   list.onchange = () => select(materials[list.value]);
   const lock = controls.querySelector('#lock-piece');
   lock.onchange = () => { selected.locked = lock.checked; };
-  for (const kind of ['loop', 'screen', 'fragment']) {
-    document.querySelector(`#add-${kind}`).onclick = () => {
-      const piece = createMaterial(kind);
-      materials.push(piece);
-      select(piece);
-      render();
-    };
-  }
+  const library = document.querySelector('#object-kind');
+  for (const [kind, [name]] of Object.entries(objects)) library.add(new Option(name, kind));
+  document.querySelector('#add-object').onclick = () => {
+    const piece = createMaterial(library.value);
+    materials.push(piece);
+    select(piece);
+    render();
+  };
   controls.querySelector('#duplicate-piece').onclick = () => {
     const copy = { ...selected };
     Object.assign(copy, constrainPosition(copy, copy.x + 16, copy.y + 16, paper.width, paper.height));
@@ -95,11 +98,11 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
     swingReadout.value = `${swing.value}°`;
     lock.checked = selected?.locked ?? false;
     list.replaceChildren(new Option('Choose a piece', ''));
-    materials.forEach((piece, i) => list.add(new Option(`${i + 1} · ${piece.kind ?? 'rectangle'}`, String(i))));
+    materials.forEach((piece, i) => list.add(new Option(`${i + 1} · ${pieceName(piece)}`, String(i))));
     list.value = selected ? String(materials.indexOf(selected)) : '';
     controls.disabled = !selected || !!drag;
     legend.textContent = selected
-      ? `Editing ${selected.kind ?? 'rectangle'} · piece ${materials.indexOf(selected) + 1}`
+      ? `Editing ${pieceName(selected)} · piece ${materials.indexOf(selected) + 1}`
       : materials.length ? 'Choose a piece above to edit its sweep and position' : 'Add a piece to adjust its sweep and position';
     scale.value = selected?.scale ?? 100;
     rotation.value = selected?.rotation ?? 0;

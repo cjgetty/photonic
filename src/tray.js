@@ -1,12 +1,17 @@
+import { objects } from './objects.js';
+
 export function createMaterial(kind, detailSeed) {
   if (kind === 'fragment') {
     return { kind, x: 184, y: 110, width: 270, height: 110, rotation: -18, elevation: 6,
       transmission: 0.18, detailSeed: detailSeed ?? crypto.getRandomValues(new Uint32Array(1))[0] };
   }
   if (kind === 'loop') {
-    return { kind, x: 300, y: 155, width: 270, height: 205, rotation: -27, elevation: 32, transmission: 0.04 };
+    return { kind, x: 300, y: 155, width: 270, height: 205, rotation: -27, elevation: 32, transmission: 0.04, softEdge: true };
   }
-  return { kind, x: 72, y: 90, width: 370, height: 255, rotation: 12, elevation: 0, transmission: 0.12 };
+  if (kind === 'screen') return { kind, x: 72, y: 90, width: 370, height: 255, rotation: 12, elevation: 0, transmission: 0.12 };
+  const [, width, height] = objects[kind];
+  return { kind, x: 190, y: 180, width, height, rotation: 0, elevation: 8, transmission: 0.09,
+    detailSeed: detailSeed ?? crypto.getRandomValues(new Uint32Array(1))[0] };
 }
 
 function seededRandom(seed) {
@@ -23,10 +28,11 @@ export function randomPrint(seed) {
   const format = random() < 0.5 ? 'portrait' : 'landscape';
   const width = format === 'portrait' ? 640 : 800;
   const height = format === 'portrait' ? 800 : 640;
-  const kinds = ['loop', 'fragment', 'screen'];
+  const kinds = Object.keys(objects);
   const count = integer(1, 6);
   const materials = Array.from({ length: count }, (_, i) => {
-    const piece = createMaterial(kinds[integer(0, 2)], integer(0, 0xffffffff));
+    const [kind] = kinds.splice(integer(0, kinds.length - 1), 1);
+    const piece = createMaterial(kind, integer(0, 0xffffffff));
     const size = i === 0 ? integer(235, 440) : integer(65, 330);
     piece.height = Math.round(size * piece.height / piece.width * (0.65 + random()));
     piece.width = size;

@@ -58,3 +58,7 @@ The left edge stays at the selected elevation. Height rises with the square of t
 ## Generating a finished print
 
 Each click draws a fresh browser-generated seed. A seeded sequence chooses the sheet and exposure recipe. One larger piece starts near the middle so sparse compositions still leave a mark. Smaller pieces can cross the paper edge. The generator uses the same exposure and development routines as the manual darkroom.
+
+## Object edges and contact
+
+The new specimens carry a grayscale map of intercepted light. For example, light passes between a feather's barbs and through its thinner vane, while its shaft blocks more light. The renderer interpolates neighboring mask samples before exposure. With a broad lamp, lifting the object widens its penumbra. A key against the paper retains a much tighter outline.
