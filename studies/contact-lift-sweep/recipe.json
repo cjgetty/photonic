@@ -1,0 +1,19 @@
+{
+  "title": "Contact / Lift / Sweep",
+  "width": 640,
+  "height": 800,
+  "exportScale": 2,
+  "stock": "fiber",
+  "sensitivity": 1,
+  "contrast": 1.12,
+  "time": 3.4,
+  "motionSamples": 96,
+  "light": { "mode": "point", "quality": "fine", "x": 185, "y": 360, "height": 240, "intensity": 1.5, "radius": 48 },
+  "screen": { "kind": "screen", "x": -126, "y": 248, "width": 466, "height": 359, "rotation": -22, "transmission": 0.13, "elevation": 0 },
+  "loop": { "kind": "loop", "x": 176, "y": 290, "width": 313, "height": 206, "rotation": -33, "transmission": 0.035 },
+  "prints": [
+    { "name": "contact", "elevation": 0, "swing": 0 },
+    { "name": "lift", "elevation": 55, "swing": 0 },
+    { "name": "sweep", "elevation": 55, "swing": 30 }
+  ]
+}
