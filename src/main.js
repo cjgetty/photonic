@@ -4,7 +4,7 @@ import { enableMaterialEditing } from './interaction.js';
 import { loadStudy, saveStudy } from './storage.js';
 import { exportPng } from './export.js';
 import { writePrintPixel } from './rendering.js';
-import { createMaterial } from './tray.js';
+import { randomPrint } from './tray.js';
 import { makeProofs, showProofs } from './proofs.js';
 
 const paper = document.querySelector('#paper');
@@ -59,9 +59,7 @@ if (!context) {
   throw new Error('First Light requires a Canvas 2D drawing context.');
 }
 
-const materials = [
-  createMaterial('screen'), createMaterial('loop'),
-];
+const materials = [];
 const format = document.querySelector('#format');
 const formats = { landscape: [800, 640], portrait: [640, 800], legacy: [768, 512] };
 let image = context.createImageData(paper.width, paper.height);
@@ -140,15 +138,7 @@ function updateSheetControls() {
   exportButton.disabled = exporting;
 }
 
-function render(sampleStep = 1) {
-  if (sampleStep === 1) {
-    if (pendingPreview !== null) cancelAnimationFrame(pendingPreview);
-    if (settlePreview !== null) clearTimeout(settlePreview);
-    pendingPreview = null;
-    settlePreview = null;
-  }
-  if (developing) return;
-
+function readPass() {
   const exposureTime = exposureControl.valueAsNumber;
   const light = {
     mode: lightMode.value,
@@ -165,7 +155,20 @@ function render(sampleStep = 1) {
   lightRadiusReadout.value = `${light.radius} units`;
   lightXReadout.value = `${lightX.value}%`;
   lightYReadout.value = `${lightY.value}%`;
-  currentPass = { time: exposureTime, light, motionSamples: 32, materials: materials.map((material) => ({ ...material })) };
+  return { time: exposureTime, light, motionSamples: 32, materials: materials.map((material) => ({ ...material })) };
+}
+
+function cancelPreview() {
+  if (pendingPreview !== null) cancelAnimationFrame(pendingPreview);
+  if (settlePreview !== null) clearTimeout(settlePreview);
+  pendingPreview = null;
+  settlePreview = null;
+}
+
+function render(sampleStep = 1) {
+  if (sampleStep === 1) cancelPreview();
+  if (developing) return;
+  currentPass = readPass();
   renderExposure(preview, paper.width, currentPass, sampleStep);
 
   drawPaper(preview);
@@ -355,5 +358,25 @@ const selectStudyMaterial = enableMaterialEditing(
   paper, materials, document.querySelector('#selection'),
   materialControls, schedulePreview,
 );
-render();
+function generatePrint() {
+  const recipe = randomPrint(crypto.getRandomValues(new Uint32Array(1))[0]);
+  developing = true;
+  cancelPreview();
+  for (const input of studyInputs) {
+    if (input.id in recipe.inputs) input.value = recipe.inputs[input.id];
+  }
+  setPaperFormat(recipe.format, []);
+  materials.splice(0, materials.length, ...recipe.materials);
+  selectStudyMaterial();
+  currentPass = readPass();
+  exposureHistory.push({ previous: accumulated.slice(), pass: currentPass });
+  renderExposure(accumulated, paper.width, currentPass);
+  drawDevelopedSheet();
+  updateSheetControls();
+  exportStatus.value = '';
+  storageStatus.value = '';
+}
+
+document.querySelector('#generate-print').onclick = generatePrint;
+generatePrint();
 document.querySelector('#startup-status').hidden = true;

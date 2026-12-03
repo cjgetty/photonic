@@ -54,3 +54,7 @@ The material tray starts with a raised open loop and a perforated contact sheet.
 ## Curling a perforated sheet
 
 The left edge stays at the selected elevation. Height rises with the square of the distance across the sheet, so at its midpoint the sheet has gained one quarter of the requested lift. Each source sample projects the holes from its own angle. With a broad source those projections separate at the raised edge and the holes soften. This models a chosen curve in the sheet and omits stretching and material stiffness.
+
+## Generating a finished print
+
+Each click draws a fresh browser-generated seed. A seeded sequence chooses the sheet and exposure recipe. One larger piece starts near the middle so sparse compositions still leave a mark. Smaller pieces can cross the paper edge. The generator uses the same exposure and development routines as the manual darkroom.

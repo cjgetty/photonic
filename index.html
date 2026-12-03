@@ -29,6 +29,12 @@
           <p id="keyboard-help" class="keyboard-help">On the canvas, press 1 or 2 to select a material. Use arrow keys to move it, Shift + arrows for larger steps, or Esc to deselect.</p>
         </div>
         <div class="workflow">
+          <div class="darkroom-bar print-actions">
+            <button id="generate-print" type="button">Generate new print</button>
+            <button id="export-png" type="button" hidden>Export PNG · 2×</button>
+          </div>
+          <output id="export-status" class="export-status"></output>
+          <details id="workbench"><summary>Darkroom settings</summary>
           <div id="preparation">
             <h2>1 · Choose paper</h2>
             <label class="stock-choice">Format <select id="format"><option value="landscape">10 × 8 · Landscape</option><option value="portrait">8 × 10 · Portrait</option><option value="legacy" hidden>Original · 3:2</option></select></label>
@@ -160,10 +166,9 @@
           <div class="darkroom-bar">
             <button id="save-study" type="button">Save study locally</button>
             <button id="load-study" type="button">Load saved study</button>
-            <button id="export-png" type="button" hidden>Export PNG · 2×</button>
             <output id="storage-status"></output>
           </div>
-          <output id="export-status" class="export-status"></output>
+          </details>
         </div>
       </div>
     </main>

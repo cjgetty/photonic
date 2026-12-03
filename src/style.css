@@ -227,4 +227,7 @@ legend {
 }
 .workflow details { margin-top: 1rem; }
 .workflow summary { cursor: pointer; }
+.workflow .print-actions { margin: 0; }
+.print-actions #generate-print { background: #e8e8e3; color: #171717; font-weight: 600; }
+#workbench > summary { padding-block: 0.75rem; border-top: 1px solid #454545; }
 .workflow .control-note { margin: 0.5rem 0; font-size: 0.8rem; }
