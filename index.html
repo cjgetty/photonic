@@ -17,144 +17,149 @@
             'Open the local Vite address to draw on the canvas. Start it with npm.cmd run dev -- --open.';
         }
       </script>
-      <div id="paper-stage" class="paper-stage">
-        <canvas id="paper" width="768" height="512" tabindex="0"
-          aria-label="Photogram drawing surface" aria-describedby="keyboard-help">
-          This study requires a browser that supports Canvas.
-        </canvas>
-        <div id="selection" class="selection" aria-hidden="true" hidden></div>
-      </div>
-      <p id="keyboard-help" class="keyboard-help">On the canvas, press 1 or 2 to select a material. Use arrow keys to move it, Shift + arrows for larger steps, or Esc to deselect.</p>
-      <div class="workflow">
-        <div id="preparation">
-          <h2>1 · Choose paper</h2>
-          <label class="stock-choice">Paper stock <select id="stock"><option value="fiber">Warm fiber</option><option value="neutral">Neutral smooth</option></select></label>
-          <h2>2 · Arrange materials</h2>
-          <fieldset id="tray">
-            <legend>Material tray</legend>
-            <div class="darkroom-bar">
-              <label>Piece <select id="pieces"></select></label>
-              <button id="add-loop">Add loop</button><button id="add-screen">Add screen</button>
-              <button id="add-fragment">Add torn fragment</button>
-            </div>
-          </fieldset>
-          <fieldset id="material-transform" disabled>
-            <legend>Selected material</legend>
-            <div class="exposure-control">
-              <label for="swing">Sweep during exposure</label>
-              <input id="swing" type="range" min="-360" max="360" step="5" value="0" />
-              <output id="swing-readout" for="swing">0°</output>
-            </div>
-            <p class="control-note">The piece pivots around its left edge while light reaches the paper.</p>
-            <label><input id="lock-piece" type="checkbox"> Lock during scatter</label>
-            <div class="darkroom-bar"><button id="duplicate-piece">Duplicate</button><button id="remove-piece">Remove</button></div>
-            <div class="exposure-control">
-              <label for="material-transmission">Transmission</label>
-              <input id="material-transmission" type="range" min="0" max="100" step="1" value="100" />
-              <output id="transmission-readout" for="material-transmission">—</output>
-            </div>
-            <div class="exposure-control">
-              <label for="material-elevation">Elevation (point light)</label>
-              <input id="material-elevation" type="range" min="0" max="120" step="1" value="0" />
-              <output id="elevation-readout" for="material-elevation">—</output>
-            </div>
-            <div class="exposure-control">
-              <label for="material-scale">Scale</label>
-              <input id="material-scale" type="range" min="50" max="150" step="5" value="100" />
-              <output id="scale-readout" for="material-scale">100%</output>
-            </div>
-            <div class="exposure-control">
-              <label for="material-rotation">Rotation</label>
-              <input id="material-rotation" type="range" min="-180" max="180" step="1" value="0" />
-              <output id="rotation-readout" for="material-rotation">0°</output>
-            </div>
-          </fieldset>
-          <details><summary>Scatter and contact proofs</summary>
-            <div class="darkroom-bar">
-              <label>Seed <input id="seed" type="number" min="0" max="4294967295" value="41" required></label>
-              <label>Region <select id="region"><option>Center</option><option>Left</option><option>Right</option></select></label>
-              <button id="scatter">Scatter</button><button id="reroll">Re-roll</button>
-              <label>Spread <input id="spread" type="range" min="0.25" max="1.5" step="0.05" value="1"></label>
-              <button id="make-proofs">Make six proofs</button>
-            </div>
-            <div id="proofs"></div>
-          </details>
-          <h2>3 · Set light and expose</h2>
-          <fieldset id="light-controls">
-            <legend>Light source</legend>
-            <div class="exposure-control">
-              <label for="light-mode">Illumination</label>
-              <select id="light-mode">
-                <option value="even">Even</option>
-                <option value="point" selected>Point light</option>
-              </select>
-            </div>
-            <div class="exposure-control">
-              <label for="light-intensity">Intensity</label>
-              <input id="light-intensity" type="range" min="0" max="2" step="0.05" value="1" />
-              <output id="intensity-readout" for="light-intensity">1.00×</output>
-            </div>
-            <div id="light-position" hidden>
+      <div class="workspace">
+        <div class="artwork">
+          <div id="paper-stage" class="paper-stage">
+            <canvas id="paper" width="800" height="640" tabindex="0"
+              aria-label="Photogram drawing surface" aria-describedby="keyboard-help">
+              This study requires a browser that supports Canvas.
+            </canvas>
+            <div id="selection" class="selection" aria-hidden="true" hidden></div>
+          </div>
+          <p id="keyboard-help" class="keyboard-help">On the canvas, press 1 or 2 to select a material. Use arrow keys to move it, Shift + arrows for larger steps, or Esc to deselect.</p>
+        </div>
+        <div class="workflow">
+          <div id="preparation">
+            <h2>1 · Choose paper</h2>
+            <label class="stock-choice">Format <select id="format"><option value="landscape">10 × 8 · Landscape</option><option value="portrait">8 × 10 · Portrait</option><option value="legacy" hidden>Original · 3:2</option></select></label>
+            <label class="stock-choice">Paper stock <select id="stock"><option value="fiber">Warm fiber</option><option value="neutral">Neutral smooth</option></select></label>
+            <h2>2 · Arrange materials</h2>
+            <fieldset id="tray">
+              <legend>Material tray</legend>
+              <div class="darkroom-bar">
+                <label>Piece <select id="pieces"></select></label>
+                <button id="add-loop">Add loop</button><button id="add-screen">Add screen</button>
+                <button id="add-fragment">Add torn fragment</button>
+              </div>
+            </fieldset>
+            <fieldset id="material-transform" disabled>
+              <legend>Selected material</legend>
               <div class="exposure-control">
-                <label for="light-quality">Shadow quality</label>
-                <select id="light-quality">
-                  <option value="standard">Standard · 9 samples</option>
-                  <option value="fine">Fine · 32 samples</option>
+                <label for="swing">Sweep during exposure</label>
+                <input id="swing" type="range" min="-360" max="360" step="5" value="0" />
+                <output id="swing-readout" for="swing">0°</output>
+              </div>
+              <p class="control-note">The piece pivots around its left edge while light reaches the paper.</p>
+              <label><input id="lock-piece" type="checkbox"> Lock during scatter</label>
+              <div class="darkroom-bar"><button id="duplicate-piece">Duplicate</button><button id="remove-piece">Remove</button></div>
+              <div class="exposure-control">
+                <label for="material-transmission">Transmission</label>
+                <input id="material-transmission" type="range" min="0" max="100" step="1" value="100" />
+                <output id="transmission-readout" for="material-transmission">—</output>
+              </div>
+              <div class="exposure-control">
+                <label for="material-elevation">Elevation (point light)</label>
+                <input id="material-elevation" type="range" min="0" max="120" step="1" value="0" />
+                <output id="elevation-readout" for="material-elevation">—</output>
+              </div>
+              <div class="exposure-control">
+                <label for="material-scale">Scale</label>
+                <input id="material-scale" type="range" min="50" max="150" step="5" value="100" />
+                <output id="scale-readout" for="material-scale">100%</output>
+              </div>
+              <div class="exposure-control">
+                <label for="material-rotation">Rotation</label>
+                <input id="material-rotation" type="range" min="-180" max="180" step="1" value="0" />
+                <output id="rotation-readout" for="material-rotation">0°</output>
+              </div>
+            </fieldset>
+            <details><summary>Scatter and contact proofs</summary>
+              <div class="darkroom-bar">
+                <label>Seed <input id="seed" type="number" min="0" max="4294967295" value="41" required></label>
+                <label>Region <select id="region"><option>Center</option><option>Left</option><option>Right</option></select></label>
+                <button id="scatter">Scatter</button><button id="reroll">Re-roll</button>
+                <label>Spread <input id="spread" type="range" min="0.25" max="1.5" step="0.05" value="1"></label>
+                <button id="make-proofs">Make six proofs</button>
+              </div>
+              <div id="proofs"></div>
+            </details>
+            <h2>3 · Set light and expose</h2>
+            <fieldset id="light-controls">
+              <legend>Light source</legend>
+              <div class="exposure-control">
+                <label for="light-mode">Illumination</label>
+                <select id="light-mode">
+                  <option value="even">Even</option>
+                  <option value="point" selected>Point light</option>
                 </select>
               </div>
               <div class="exposure-control">
-                <label for="light-radius">Source radius</label>
-                <input id="light-radius" type="range" min="0" max="80" value="28" />
-                <output id="light-radius-readout" for="light-radius">0 units</output>
+                <label for="light-intensity">Intensity</label>
+                <input id="light-intensity" type="range" min="0" max="2" step="0.05" value="1" />
+                <output id="intensity-readout" for="light-intensity">1.00×</output>
               </div>
-              <div class="exposure-control">
-                <label for="light-x">Horizontal position</label>
-                <input id="light-x" type="range" min="0" max="100" value="50" />
-                <output id="light-x-readout" for="light-x">50%</output>
+              <div id="light-position" hidden>
+                <div class="exposure-control">
+                  <label for="light-quality">Shadow quality</label>
+                  <select id="light-quality">
+                    <option value="standard">Standard · 9 samples</option>
+                    <option value="fine">Fine · 32 samples</option>
+                  </select>
+                </div>
+                <div class="exposure-control">
+                  <label for="light-radius">Source radius</label>
+                  <input id="light-radius" type="range" min="0" max="80" value="28" />
+                  <output id="light-radius-readout" for="light-radius">0 units</output>
+                </div>
+                <div class="exposure-control">
+                  <label for="light-x">Horizontal position</label>
+                  <input id="light-x" type="range" min="0" max="100" value="50" />
+                  <output id="light-x-readout" for="light-x">50%</output>
+                </div>
+                <div class="exposure-control">
+                  <label for="light-y">Vertical position</label>
+                  <input id="light-y" type="range" min="0" max="100" value="50" />
+                  <output id="light-y-readout" for="light-y">50%</output>
+                </div>
               </div>
-              <div class="exposure-control">
-                <label for="light-y">Vertical position</label>
-                <input id="light-y" type="range" min="0" max="100" value="50" />
-                <output id="light-y-readout" for="light-y">50%</output>
-              </div>
+            </fieldset>
+            <div id="exposure-settings" class="exposure-control">
+              <label for="exposure-time">Exposure time</label>
+              <input id="exposure-time" type="range" min="0" max="4" step="0.05" value="3" />
+              <output id="exposure-readout" for="exposure-time">3.00 units</output>
+            </div>
+            <div class="darkroom-bar"><button id="add-exposure" type="button">Add exposure</button></div>
+          </div>
+          <h2 id="develop-heading">4 · Develop and inspect</h2>
+          <div class="darkroom-bar">
+            <button id="view-development" type="button" disabled>Develop</button>
+            <button id="undo-exposure" type="button" disabled>Undo exposure</button>
+            <button id="clear-exposures" type="button" disabled>Clear sheet</button>
+            <output id="sheet-status">Composition preview · 0 passes</output>
+          </div>
+          <p id="develop-hint" class="control-note">Add an exposure to develop this sheet.</p>
+          <fieldset id="development-controls" hidden>
+            <legend>Development</legend>
+            <div class="exposure-control">
+              <label for="paper-sensitivity">Sensitivity</label>
+              <input id="paper-sensitivity" type="range" min="0.25" max="3" step="0.05" value="1" />
+              <output id="sensitivity-readout" for="paper-sensitivity">1.00×</output>
+            </div>
+            <div class="exposure-control">
+              <label for="paper-contrast">Contrast</label>
+              <input id="paper-contrast" type="range" min="0.5" max="2" step="0.05" value="1" />
+              <output id="contrast-readout" for="paper-contrast">1.00×</output>
             </div>
           </fieldset>
-          <div id="exposure-settings" class="exposure-control">
-            <label for="exposure-time">Exposure time</label>
-            <input id="exposure-time" type="range" min="0" max="4" step="0.05" value="3" />
-            <output id="exposure-readout" for="exposure-time">3.00 units</output>
+          <h2>5 · Save the study or print</h2>
+          <div class="darkroom-bar">
+            <button id="save-study" type="button">Save study locally</button>
+            <button id="load-study" type="button">Load saved study</button>
+            <button id="export-png" type="button" hidden>Export PNG · 2×</button>
+            <output id="storage-status"></output>
           </div>
-          <div class="darkroom-bar"><button id="add-exposure" type="button">Add exposure</button></div>
+          <output id="export-status" class="export-status"></output>
         </div>
-        <h2 id="develop-heading">4 · Develop and inspect</h2>
-        <div class="darkroom-bar">
-          <button id="view-development" type="button" disabled>Develop</button>
-          <button id="undo-exposure" type="button" disabled>Undo exposure</button>
-          <button id="clear-exposures" type="button" disabled>Clear sheet</button>
-          <output id="sheet-status">Composition preview · 0 passes</output>
-        </div>
-        <p id="develop-hint" class="control-note">Add an exposure to develop this sheet.</p>
-        <fieldset id="development-controls" hidden>
-          <legend>Development</legend>
-          <div class="exposure-control">
-            <label for="paper-sensitivity">Sensitivity</label>
-            <input id="paper-sensitivity" type="range" min="0.25" max="3" step="0.05" value="1" />
-            <output id="sensitivity-readout" for="paper-sensitivity">1.00×</output>
-          </div>
-          <div class="exposure-control">
-            <label for="paper-contrast">Contrast</label>
-            <input id="paper-contrast" type="range" min="0.5" max="2" step="0.05" value="1" />
-            <output id="contrast-readout" for="paper-contrast">1.00×</output>
-          </div>
-        </fieldset>
-        <h2>5 · Save the study or print</h2>
-        <div class="darkroom-bar">
-          <button id="save-study" type="button">Save study locally</button>
-          <button id="load-study" type="button">Load saved study</button>
-          <button id="export-png" type="button" hidden>Export PNG · 2×</button>
-          <output id="storage-status"></output>
-        </div>
-        <output id="export-status" class="export-status"></output>
       </div>
     </main>
     <script type="module" src="./src/main.js"></script>

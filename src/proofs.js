@@ -12,25 +12,27 @@ export function makeProofs(previous, pass, inputs, width, height) {
     if (previous[i]?.pinned) return previous[i];
     const materials = pass.materials.map(piece => ({ ...piece }));
     scatterMaterials(materials, proofSeed, width, height, inputs.region, Number(inputs.spread));
-    return { pass: { ...pass, materials }, inputs: { ...inputs, seed: String(proofSeed) }, pinned: false };
+    return { width, height, pass: { ...pass, materials }, inputs: { ...inputs, seed: String(proofSeed) }, pinned: false };
   });
 }
 
-export function showProofs(container, proofs, paper, choose) {
+export function showProofs(container, proofs, choose) {
   container.replaceChildren();
   for (const [index, proof] of proofs.entries()) {
     const card = document.createElement('div');
     const select = document.createElement('button');
     const canvas = document.createElement('canvas');
     canvas.width = 144;
-    canvas.height = 96;
+    const width = proof.width ?? 768;
+    const height = proof.height ?? 512;
+    canvas.height = Math.round(canvas.width * height / width);
     const ctx = canvas.getContext('2d');
     const image = ctx.createImageData(canvas.width, canvas.height);
     const samples = samplePass(proof.pass);
     for (let y = 0; y < canvas.height; y++) {
       for (let x = 0; x < canvas.width; x++) {
-        const px = x * paper.width / canvas.width;
-        const py = y * paper.height / canvas.height;
+        const px = x * width / canvas.width;
+        const py = y * height / canvas.height;
         const gray = develop(sampledExposureAt(px, py, samples, proof.pass.time));
         writePrintPixel(image.data, y * canvas.width + x, gray, px, py, proof.inputs.stock);
       }

@@ -10,8 +10,21 @@ body {
 }
 
 main {
-  width: min(768px, calc(100% - 2rem));
-  margin: 3rem auto;
+  width: calc(100% - clamp(2rem, 5vw, 6rem));
+  margin: 1.5rem auto;
+}
+
+.workspace { display: grid; gap: 1.5rem; align-items: start; }
+.artwork, .workflow { min-width: 0; }
+.workflow { background: #111; padding: 1rem; }
+.workflow #preparation > h2:first-child { margin-top: 0; }
+.workflow .stock-choice { margin: 0.25rem 0.8rem 0.25rem 0; }
+@media (min-width: 850px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) clamp(350px, 34vw, 560px); }
+  .artwork { position: sticky; top: 1rem; }
+  .paper-stage { max-width: calc((100dvh - 7rem) * var(--paper-ratio, 1.25)); }
+  .workflow { border-left: 1px solid #353535; }
+  .workflow .darkroom-bar, .workflow .exposure-control { margin-top: 0.65rem; }
 }
 
 h1 {

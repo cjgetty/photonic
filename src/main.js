@@ -62,15 +62,41 @@ if (!context) {
 const materials = [
   createMaterial('screen'), createMaterial('loop'),
 ];
-const image = context.createImageData(paper.width, paper.height);
-const preview = new Float64Array(paper.width * paper.height);
-const accumulated = new Float64Array(preview.length);
+const format = document.querySelector('#format');
+const formats = { landscape: [800, 640], portrait: [640, 800], legacy: [768, 512] };
+let image = context.createImageData(paper.width, paper.height);
+let preview = new Float64Array(paper.width * paper.height);
+let accumulated = new Float64Array(preview.length);
 const exposureHistory = [];
 let developing = false;
 let exporting = false;
 let currentPass;
 let pendingPreview = null;
 let settlePreview = null;
+
+function setPaperFormat(name, passes) {
+  const [width, height] = formats[name];
+  format.value = name;
+  paper.width = width;
+  paper.height = height;
+  paperStage.style.setProperty('--paper-ratio', width / height);
+  image = context.createImageData(width, height);
+  preview = new Float64Array(width * height);
+  accumulated = new Float64Array(preview.length);
+  exposureHistory.length = 0;
+  for (const pass of passes) {
+    const previous = accumulated.slice();
+    renderExposure(preview, width, pass);
+    accumulateExposure(accumulated, preview);
+    exposureHistory.push({ previous, pass });
+  }
+}
+
+format.onchange = () => {
+  setPaperFormat(format.value, exposureHistory.map(entry => entry.pass));
+  selectStudyMaterial();
+  render();
+};
 
 function drawPaper(exposures, sensitivity = 1, contrast = 1) {
   const paperStock = stock.value;
@@ -231,7 +257,9 @@ function setStorageBusy(busy) {
 }
 
 function displayContactSheet() {
-  showProofs(document.querySelector('#proofs'), proofs, paper, proof => {
+  showProofs(document.querySelector('#proofs'), proofs, proof => {
+    const proofFormat = proof.format ?? 'legacy';
+    if (format.value !== proofFormat) setPaperFormat(proofFormat, exposureHistory.map(entry => entry.pass));
     for (const input of proofInputs) input.value = proof.inputs[input.id];
     materials.splice(0, materials.length, ...proof.pass.materials.map(piece => ({ ...piece })));
     selectStudyMaterial();
@@ -244,6 +272,9 @@ document.querySelector('#make-proofs').onclick = () => {
   render();
   const inputs = Object.fromEntries(proofInputs.map(input => [input.id, input.value]));
   proofs = makeProofs(proofs, currentPass, inputs, paper.width, paper.height);
+  for (const proof of proofs) {
+    if (!proof.pinned) proof.format = format.value;
+  }
   displayContactSheet();
 };
 
@@ -254,6 +285,7 @@ saveButton.addEventListener('click', async () => {
   try {
     await saveStudy({
       version: 1,
+      format: format.value,
       proofs,
       inputs: Object.fromEntries(studyInputs.map((input) => [input.id, input.value])),
       materials: materials.map((material) => ({ ...material })),
@@ -281,14 +313,7 @@ loadButton.addEventListener('click', async () => {
     }
     if (study.version !== 1) throw new Error('Unsupported study version.');
 
-    const restored = new Float64Array(preview.length);
-    const passExposure = new Float64Array(preview.length);
-    const history = study.passes.map((pass) => {
-      const previous = restored.slice();
-      renderExposure(passExposure, paper.width, pass);
-      accumulateExposure(restored, passExposure);
-      return { previous, pass };
-    });
+    setPaperFormat(study.format ?? 'legacy', study.passes);
 
     for (const input of studyInputs) {
       if (input === spread) {
@@ -303,11 +328,8 @@ loadButton.addEventListener('click', async () => {
       }
     }
     materials.splice(0, materials.length, ...study.materials);
-    accumulated.set(restored);
-    exposureHistory.length = 0;
-    for (const entry of history) exposureHistory.push(entry);
     selectStudyMaterial();
-    developing = study.developing && history.length > 0;
+    developing = study.developing && exposureHistory.length > 0;
     proofs = study.proofs ?? [];
     displayContactSheet();
     if (developing) {
