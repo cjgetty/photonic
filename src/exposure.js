@@ -8,6 +8,7 @@ export function exposureAt(x, y, materials, incidentIntensity, exposureTime) {
   for (const material of materials) {
     const coverage = materialCoverage(material, x, y);
     if (coverage === 1) irradiance *= material.transmission;
+    else if (coverage === 2) irradiance *= material.transmission ** 2;
     else if (coverage > 0) {
       irradiance *= 1 - coverage * (1 - material.transmission);
     }

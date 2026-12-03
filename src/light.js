@@ -16,6 +16,17 @@ export function projectMaterials(materials, light) {
 
   return materials.map((material) => {
     const elevation = material.elevation ?? 0;
+    if (material.kind === 'screen' && material.edgeLift > 0) {
+      const g = materialGeometry(material);
+      const dx = light.x - g.centerX;
+      const dy = light.y - g.centerY;
+      const curlSource = {
+        u: 0.5 + (dx * g.cos + dy * g.sin) / material.width,
+        v: 0.5 + (-dx * g.sin + dy * g.cos) / material.height,
+        height: light.height,
+      };
+      return { ...material, curlSource };
+    }
     if (elevation === 0) return material;
 
     const magnification = light.height / (light.height - elevation);

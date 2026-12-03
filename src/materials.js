@@ -18,6 +18,9 @@ export function materialCoverage(material, x, y) {
   const localX = dx * cos + dy * sin;
   const localY = -dx * sin + dy * cos;
 
+  if (material.curlSource) {
+    return curvedCoverage(material, 0.5 + localX / material.width, 0.5 + localY / material.height);
+  }
   if (localX < -halfWidth || localX >= halfWidth || localY < -halfHeight || localY >= halfHeight) return 0;
   const u = localX / halfWidth;
   const v = localY / halfHeight;
@@ -35,13 +38,38 @@ export function materialCoverage(material, x, y) {
     return Number(r < 1 && r > 0.78 && !(u > 0.6 && v > 0 && v < 0.25));
   }
   if (material.kind === 'screen') {
-    const row = (v + 1) * 7;
-    const col = (u + 1) * 12 + (Math.floor(row) % 2) / 2;
-    const hx = col % 1 - 0.5;
-    const hy = row % 1 - 0.5;
-    return Number(hx * hx + hy * hy > 0.05);
+    return screenCoverage((u + 1) / 2, (v + 1) / 2);
   }
   return 1;
+}
+
+function screenCoverage(u, v) {
+  const row = v * 14;
+  const col = u * 24 + (Math.floor(row) % 2) / 2;
+  const hx = col % 1 - 0.5;
+  const hy = row % 1 - 0.5;
+  return Number(hx * hx + hy * hy > 0.05);
+}
+
+function screenHit(material, u, paperV) {
+  if (u < 0 || u >= 1) return 0;
+  const depth = ((material.elevation ?? 0) + material.edgeLift * u * u) / material.curlSource.height;
+  const v = paperV + (material.curlSource.v - paperV) * depth;
+  return v >= 0 && v < 1 ? screenCoverage(u, v) : 0;
+}
+
+function curvedCoverage(material, paperU, paperV) {
+  const slope = (material.curlSource.u - paperU) / material.curlSource.height;
+  // Intersect the light ray with the sheet's quadratic height profile.
+  // u = paperU + slope * (baseElevation + edgeLift * u²).
+  const a = slope * material.edgeLift;
+  const q = paperU + slope * (material.elevation ?? 0);
+  const discriminant = 1 - 4 * a * q;
+  if (discriminant < 0) return 0;
+  const denominator = 1 + Math.sqrt(discriminant);
+  const first = screenHit(material, 2 * q / denominator, paperV);
+  if (a === 0 || discriminant === 0) return first;
+  return first + screenHit(material, denominator / (2 * a), paperV);
 }
 
 export function containsPoint(material, x, y) {

@@ -50,3 +50,7 @@ The material tray starts with a raised open loop and a perforated contact sheet.
 - Reduced interactive Fine previews to one exposure sample per 2 × 2 pixel block and restored full detail after input settled. A headless Chrome check produced the first preview in about 40 ms and verified that a pass added during the preview matched the full-resolution frame pixel for pixel.
 - Exercise for review: run the local server, inspect the canvas in browser developer tools, and change its HTML width. Compare how changing the HTML width and changing its CSS width affect the canvas.
 - Open question: how do canvas pixel dimensions differ from its size on the page?
+
+## Curling a perforated sheet
+
+The left edge stays at the selected elevation. Height rises with the square of the distance across the sheet, so at its midpoint the sheet has gained one quarter of the requested lift. Each source sample projects the holes from its own angle. With a broad source those projections separate at the raised edge and the holes soften. This models a chosen curve in the sheet and omits stretching and material stiffness.

@@ -8,6 +8,8 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
   const rotation = controls.querySelector('#material-rotation');
   const transmission = controls.querySelector('#material-transmission');
   const elevation = controls.querySelector('#material-elevation');
+  const edgeLift = controls.querySelector('#edge-lift');
+  const edgeLiftReadout = controls.querySelector('#edge-lift-readout');
   const scaleReadout = controls.querySelector('#scale-readout');
   const rotationReadout = controls.querySelector('#rotation-readout');
   const transmissionReadout = controls.querySelector('#transmission-readout');
@@ -106,6 +108,9 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
     transmission.value = selected ? Math.round(selected.transmission * 100) : 100;
     transmissionReadout.value = selected ? `${transmission.value}%` : '—';
     elevation.value = selected?.elevation ?? 0;
+    edgeLift.parentElement.hidden = selected?.kind !== 'screen';
+    edgeLift.value = selected?.edgeLift ?? 0;
+    edgeLiftReadout.value = `${edgeLift.value} units`;
     elevationReadout.value = selected ? `${elevation.value} units` : '—';
   }
 
@@ -165,6 +170,13 @@ export function enableMaterialEditing(paper, materials, outline, controls, rende
 
     selected.transmission = transmission.valueAsNumber / 100;
     transmissionReadout.value = `${transmission.value}%`;
+    render();
+  });
+
+  edgeLift.addEventListener('input', () => {
+    if (selected?.kind !== 'screen' || drag) return;
+    selected.edgeLift = edgeLift.valueAsNumber;
+    edgeLiftReadout.value = `${edgeLift.value} units`;
     render();
   });
 
